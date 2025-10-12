@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Category;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,10 +21,14 @@ final class CategoryController extends AbstractController
     }
 
     #[Route(path: '/api/category', name: 'app_category_create', methods: ['POST'])]
-    public function create(Request $request, SerializerInterface $serializer): Response
+    public function create(Request $request, SerializerInterface $serializer, EntityManagerInterface $manager): Response
     {
         $category = $serializer->deserialize($request->getContent(), Category::class, 'json');
         $category->setName($category->getName());
+
+        $manager->persist($category);
+        $manager->flush();
+
 
         return $this->json($category, Response::HTTP_CREATED, [], ['groups' => ['user']]);
     }
