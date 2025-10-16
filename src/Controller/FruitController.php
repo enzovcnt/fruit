@@ -27,7 +27,7 @@ final class FruitController extends AbstractController
     #[Route('/api/fruit/{id}', name: 'app_fruit_show', methods: ['GET'])]
     public function show(Fruit $fruit): Response
     {
-
+        return $this->json($fruit, Response::HTTP_OK, [], ['groups' => ['read']]);
     }
 
     #[Route(path: '/api/fruit/create/{idCategory}', name: 'app_fruit_create', methods: ['POST'])]
@@ -50,15 +50,29 @@ final class FruitController extends AbstractController
         return $this->json($fruit, Response::HTTP_CREATED, [], ['groups' => ['read']]);
     }
 
-    #[Route(path: '/api/update/{id}', name: 'app_fruit_update', methods: ['PATCH'])]
-    public function update(Request $request, Fruit $fruit, SerializerInterface $serializer): Response
+    #[Route(path: '/api/fruit/update/{id}', name: 'app_fruit_update', methods: ['PATCH'])]
+    public function update(Request $request,
+                           Fruit $fruit,
+                           SerializerInterface $serializer,
+                            EntityManagerInterface $manager,
+    ): Response
     {
-
+        $fruit = $serializer->deserialize(
+            $request->getContent(),
+            Fruit::class,
+            'json',
+            ['object_to_populate' => $fruit]
+        );
+        $manager->flush();
+        return $this->json($fruit, Response::HTTP_OK, [], ['groups' => ['read']]);
     }
-
-    #[Route(path: '/api/delete/{id}', name: 'app_fruit_delete', methods: ['DELETE'])]
-    public function delete(Fruit $fruit, SerializerInterface $serializer): Response
+//pouvoir changer la catégorie
+    #[Route(path: '/api/fruit/delete/{id}', name: 'app_fruit_delete', methods: ['DELETE'])]
+    public function delete(Fruit $fruit, EntityManagerInterface $manager ): Response
     {
+        $manager->remove($fruit);
+        $manager->flush();
+        return $this->json('fruit bien supprimé', Response::HTTP_NO_CONTENT, [], ['groups' => ['read']]);
 
     }
 }

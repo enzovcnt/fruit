@@ -56,15 +56,13 @@ final class CategoryController extends AbstractController
     }
 
     #[Route(path:'api/category/delete/{id}', name: 'app_category_delete', methods: ['DELETE'])]
-    public function delete(Request $request,
-                           Category $category,
-                           SerializerInterface $serializer,
+    public function delete(Category $category,
                            EntityManagerInterface $manager
     ): Response
     {
         $manager->remove($category);
         $manager->flush();
-        return $this->json(null, Response::HTTP_NO_CONTENT, [], ['groups' => ['read']]);
+        return $this->json('catégorie bien supprimée', Response::HTTP_NO_CONTENT, [], ['groups' => ['read']]);
     }
 
 
