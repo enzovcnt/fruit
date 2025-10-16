@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\FruitRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: FruitRepository::class)]
 class Fruit
@@ -11,13 +12,16 @@ class Fruit
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups('read')]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups('read')]
     private ?string $name = null;
 
     #[ORM\ManyToOne(inversedBy: 'fruit')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups('read')]
     private ?Category $category = null;
 
     public function getId(): ?int

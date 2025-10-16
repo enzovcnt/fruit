@@ -4,6 +4,10 @@ namespace App\Controller;
 
 use App\Entity\Fruit;
 
+use App\Repository\CategoryRepository;
+use App\Repository\FruitRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,18 +16,49 @@ use Symfony\Component\Serializer\SerializerInterface;
 
 final class FruitController extends AbstractController
 {
-    #[Route('/fruit', name: 'app_fruit')]
-    public function index(): Response
+    #[Route('/api/fruit', name: 'app_fruit', methods: ['GET'])]
+    public function index(FruitRepository $fruitRepository): Response
     {
-        return $this->render('fruit/index.html.twig', [
-            'controller_name' => 'FruitController',
-        ]);
+        $fruits = $fruitRepository->findAll();
+
+        return $this->json($fruits, Response::HTTP_OK, [], ['groups' => ['read']]);
     }
 
-    #[Route(path: '/api/create', name: 'app_fruit_create')]
-    public function create(Request $request, SerializerInterface $serializer): Response
+    #[Route('/api/fruit/{id}', name: 'app_fruit_show', methods: ['GET'])]
+    public function show(Fruit $fruit): Response
     {
+
+    }
+
+    #[Route(path: '/api/fruit/create/{idCategory}', name: 'app_fruit_create', methods: ['POST'])]
+    public function create(Request $request,
+                           SerializerInterface $serializer,
+                           EntityManagerInterface $manager, $idCategory, CategoryRepository $categoryRepository,
+    ): Response
+    {
+        $category = $categoryRepository->find($idCategory);
+
+        if(!$category){
+            return $this->json('pas de catégorie à ce nom là', Response::HTTP_NOT_FOUND);
+        }
+
         $fruit = $serializer->deserialize($request->getContent(), Fruit::class, 'json');
-        $fruit->setName($fruit->getName());
+        $fruit->setCategory($category);
+        $manager->persist($fruit);
+        $manager->flush();
+
+        return $this->json($fruit, Response::HTTP_CREATED, [], ['groups' => ['read']]);
+    }
+
+    #[Route(path: '/api/update/{id}', name: 'app_fruit_update', methods: ['PATCH'])]
+    public function update(Request $request, Fruit $fruit, SerializerInterface $serializer): Response
+    {
+
+    }
+
+    #[Route(path: '/api/delete/{id}', name: 'app_fruit_delete', methods: ['DELETE'])]
+    public function delete(Fruit $fruit, SerializerInterface $serializer): Response
+    {
+
     }
 }
