@@ -39,7 +39,7 @@ final class FruitController extends AbstractController
         $category = $categoryRepository->find($idCategory);
 
         if(!$category){
-            return $this->json('pas de catégorie à ce nom là', Response::HTTP_NOT_FOUND);
+            return $this->json(['message' => 'pas de catégorie à ce nom là'], Response::HTTP_NOT_FOUND);
         }
 
         $fruit = $serializer->deserialize($request->getContent(), Fruit::class, 'json');
@@ -72,7 +72,14 @@ final class FruitController extends AbstractController
     {
         $manager->remove($fruit);
         $manager->flush();
-        return $this->json('fruit bien supprimé', Response::HTTP_NO_CONTENT, [], ['groups' => ['read']]);
+        return $this->json(['message' => 'fruit bien supprimé'], Response::HTTP_NO_CONTENT, [], ['groups' => ['read']]);
 
     }
+
+    #[Route('/fruits', name: 'fruit_page', methods: ['GET'])]
+    public function fruitPage(): Response
+    {
+        return $this->render('fruit/index.html.twig');
+    }
+
 }

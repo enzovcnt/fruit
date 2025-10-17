@@ -41,7 +41,7 @@ final class VegetableController extends AbstractController
         $category = $categoryRepository->find($idCategory);
 
         if(!$category){
-            return $this->json('pas de catégorie à ce nom là', Response::HTTP_NOT_FOUND);
+            return $this->json(['message'=> 'pas de catégorie à ce nom là'], Response::HTTP_NOT_FOUND);
         }
 
         $vegetable = $serializer->deserialize($request->getContent(), Vegetable::class, 'json');
@@ -76,7 +76,7 @@ final class VegetableController extends AbstractController
     {
         $manager->remove($vegetable);
         $manager->flush();
-        return $this->json('légume bien supprimé', Response::HTTP_NO_CONTENT, [], ['groups' => ['premium']]);
+        return $this->json(['message' => 'légume bien supprimé'], Response::HTTP_NO_CONTENT, [], ['groups' => ['premium']]);
 
     }
 }
