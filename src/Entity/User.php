@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -37,6 +39,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\Column]
     private ?string $password = null;
+
+    /**
+     * @var Collection<int, Fruit>
+     */
+    #[ORM\OneToMany(targetEntity: Fruit::class, mappedBy: 'author')]
+    private Collection $fruits;
+
+    /**
+     * @var Collection<int, Vegetable>
+     */
+    #[ORM\OneToMany(targetEntity: Vegetable::class, mappedBy: 'author')]
+    private Collection $vegetables;
+
+    public function __construct()
+    {
+        $this->fruits = new ArrayCollection();
+        $this->vegetables = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -117,5 +137,65 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function eraseCredentials(): void
     {
         // @deprecated, to be removed when upgrading to Symfony 8
+    }
+
+    /**
+     * @return Collection<int, Fruit>
+     */
+    public function getFruits(): Collection
+    {
+        return $this->fruits;
+    }
+
+    public function addFruit(Fruit $fruit): static
+    {
+        if (!$this->fruits->contains($fruit)) {
+            $this->fruits->add($fruit);
+            $fruit->setAuthor($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFruit(Fruit $fruit): static
+    {
+        if ($this->fruits->removeElement($fruit)) {
+            // set the owning side to null (unless already changed)
+            if ($fruit->getAuthor() === $this) {
+                $fruit->setAuthor(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Vegetable>
+     */
+    public function getVegetables(): Collection
+    {
+        return $this->vegetables;
+    }
+
+    public function addVegetable(Vegetable $vegetable): static
+    {
+        if (!$this->vegetables->contains($vegetable)) {
+            $this->vegetables->add($vegetable);
+            $vegetable->setAuthor($this);
+        }
+
+        return $this;
+    }
+
+    public function removeVegetable(Vegetable $vegetable): static
+    {
+        if ($this->vegetables->removeElement($vegetable)) {
+            // set the owning side to null (unless already changed)
+            if ($vegetable->getAuthor() === $this) {
+                $vegetable->setAuthor(null);
+            }
+        }
+
+        return $this;
     }
 }
