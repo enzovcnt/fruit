@@ -17,7 +17,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class RegistrationController extends AbstractController
 {
-    #[Route('/api/register', name: 'app_register')]
+    #[Route('/api/register', name: 'app_register', methods: ['POST'])]
     public function register(Request $request,
                              UserPasswordHasherInterface $userPasswordHasher,
                              Security $security,
@@ -38,6 +38,7 @@ class RegistrationController extends AbstractController
         if($emailAlreadyUse){
             return $this->json(["message" => "Email already used"], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
+        $user->setRoles(['ROLE_USER']);
 
         $entityManager->persist($user);
         $entityManager->flush();

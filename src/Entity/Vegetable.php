@@ -12,16 +12,16 @@ class Vegetable
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups('read')]
+    #[Groups('premium')]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups('read')]
+    #[Groups('premium')]
     private ?string $name = null;
 
     #[ORM\ManyToOne(inversedBy: 'vegetable')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups('read')]
+    #[Groups('premium')]
     private ?Category $category = null;
 
     public function getId(): ?int

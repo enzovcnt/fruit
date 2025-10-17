@@ -48,7 +48,16 @@ security:
         # - { path: ^/profile, roles: ROLE_USER }
         - { path: ^/api/login, roles: PUBLIC_ACCESS }
         - { path: ^/api/register, roles: PUBLIC_ACCESS }
+        # the 'path' value can be any valid regular expression
+        # (this one will match URLs like /api/post/7298 and /api/comment/528491)
+        # $ = fin de la chaine rien d'autre après
+#        - { path: ^/api/(fruit|vegetable)/\d+$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/fruit/\d+$, roles: PUBLIC_ACCESS }
+#        - { path: ^/api/(fruit|vegetables)$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/fruit$, roles: PUBLIC_ACCESS }
         - { path: ^/api,       roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/fruit,       roles: ROLE_USER }
+        - { path: ^/api/vegetable,       roles: ROLE_PREMIUM }
 
 when@test:
     security:
