@@ -38,6 +38,7 @@ final class VegetableController extends AbstractController
                            EntityManagerInterface $manager, $idCategory, CategoryRepository $categoryRepository,
     ): Response
     {
+
         $category = $categoryRepository->find($idCategory);
 
         if(!$category){

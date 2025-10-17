@@ -44,6 +44,7 @@ final class FruitController extends AbstractController
 
         $fruit = $serializer->deserialize($request->getContent(), Fruit::class, 'json');
         $fruit->setCategory($category);
+        $fruit->setAuthor($this->getUser());
         $manager->persist($fruit);
         $manager->flush();
 
@@ -57,6 +58,11 @@ final class FruitController extends AbstractController
                             EntityManagerInterface $manager,
     ): Response
     {
+        $user = $this->getUser();
+
+        if ($fruit->getAuthor() !== $user) {
+            return $this->json(['message' => 'Accès refusé : vous n’êtes pas l’auteur de ce fruit.'], Response::HTTP_FORBIDDEN);
+        }
         $fruit = $serializer->deserialize(
             $request->getContent(),
             Fruit::class,
@@ -70,6 +76,11 @@ final class FruitController extends AbstractController
     #[Route(path: '/api/fruit/delete/{id}', name: 'app_fruit_delete', methods: ['DELETE'])]
     public function delete(Fruit $fruit, EntityManagerInterface $manager ): Response
     {
+        $user = $this->getUser();
+
+        if ($fruit->getAuthor() !== $user) {
+            return $this->json(['message' => 'Accès refusé : vous n’êtes pas l’auteur de ce fruit.'], Response::HTTP_FORBIDDEN);
+        }
         $manager->remove($fruit);
         $manager->flush();
         return $this->json(['message' => 'fruit bien supprimé'], Response::HTTP_NO_CONTENT, [], ['groups' => ['read']]);
