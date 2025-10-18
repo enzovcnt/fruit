@@ -7,6 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: FruitRepository::class)]
+#[ORM\UniqueConstraint(name: 'UNIQ_FRUIT_NAME', columns: ['name'], options: ['collation' => 'utf8mb4_unicode_ci'])]
 class Fruit
 {
     #[ORM\Id]

@@ -18,6 +18,11 @@ final class CategoryController extends AbstractController
     #[Route('/api/category', name: 'app_category', methods: ['GET'])]
     public function index(CategoryRepository $repository): Response
     {
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            return $this->json([
+                'error' => 'Accès refusé : vous n’avez pas le rôle nécessaire.'
+            ], Response::HTTP_FORBIDDEN);
+        }
         $categories = $repository->findAll();
         return $this->json($categories, Response::HTTP_OK, [], ['groups' => 'read']);
     }
@@ -30,6 +35,11 @@ final class CategoryController extends AbstractController
 
     ): Response
     {
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            return $this->json([
+                'error' => 'Accès refusé : vous n’avez pas le rôle nécessaire.'
+            ], Response::HTTP_FORBIDDEN);
+        }
         $category = $serializer->deserialize($request->getContent(), Category::class, 'json');
         //$category->setName($category->getName());
 
@@ -47,6 +57,11 @@ final class CategoryController extends AbstractController
                          EntityManagerInterface $manager
     ): Response
     {
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            return $this->json([
+                'error' => 'Accès refusé : vous n’avez pas le rôle nécessaire.'
+            ], Response::HTTP_FORBIDDEN);
+        }
         $category = $serializer->deserialize($request->getContent(),
             Category::class,
             'json',
@@ -60,6 +75,11 @@ final class CategoryController extends AbstractController
                            EntityManagerInterface $manager
     ): Response
     {
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            return $this->json([
+                'error' => 'Accès refusé : vous n’avez pas le rôle nécessaire.'
+            ], Response::HTTP_FORBIDDEN);
+        }
         $manager->remove($category);
         $manager->flush();
         return $this->json('catégorie bien supprimée', Response::HTTP_NO_CONTENT, [], ['groups' => ['read']]);

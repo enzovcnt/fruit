@@ -23,40 +23,40 @@ final class PaymentController extends AbstractController
         ]);
     }
 
-    #[Route('/webhook/stripe', name: 'stripe_webhook', methods: ['POST'])]
-    public function handleWebhook(Request $request, EntityManagerInterface $em): Response
-    {
-        $payload = $request->getContent();
-        $sigHeader = $request->headers->get('stripe-signature');
-        $endpointSecret = $_ENV['STRIPE_WEBHOOK_SECRET'];
-
-        try {
-            $event = \Stripe\Webhook::constructEvent($payload, $sigHeader, $endpointSecret);
-        } catch (\UnexpectedValueException $e) {
-            return new Response('Invalid payload', 400);
-        } catch (\Stripe\Exception\SignatureVerificationException $e) {
-            return new Response('Invalid signature', 400);
-        }
-
-        if ($event->type === 'checkout.session.completed') {
-            $session = $event->data->object;
-
-            // Récupère l'utilisateur via l'email envoyé à Stripe
-            $customerEmail = $session->customer_email ?? null;
-            if ($customerEmail) {
-                $user = $em->getRepository(User::class)->findOneBy(['email' => $customerEmail]);
-                if ($user && !in_array('ROLE_PREMIUM', $user->getRoles())) {
-                    $roles = $user->getRoles();
-                    $roles[] = 'ROLE_PREMIUM';
-                    $user->setRoles($roles);
-                    $em->flush();
-                }
-            }
-        }
-
-        return new Response('ok', 200);
-    }
-    #[Route('/api/create-checkout-session', name: 'stripe_checkout', methods: ['POST'])]
+//    #[Route('/webhook/stripe', name: 'stripe_webhook', methods: ['POST'])]
+//    public function handleWebhook(Request $request, EntityManagerInterface $em): Response
+//    {
+//        $payload = $request->getContent();
+//        $sigHeader = $request->headers->get('stripe-signature');
+//        $endpointSecret = $_ENV['STRIPE_WEBHOOK_SECRET'];
+//
+//        try {
+//            $event = \Stripe\Webhook::constructEvent($payload, $sigHeader, $endpointSecret);
+//        } catch (\UnexpectedValueException $e) {
+//            return new Response('Invalid payload', 400);
+//        } catch (\Stripe\Exception\SignatureVerificationException $e) {
+//            return new Response('Invalid signature', 400);
+//        }
+//
+//        if ($event->type === 'checkout.session.completed') {
+//            $session = $event->data->object;
+//
+//            // Récupère l'utilisateur via l'email envoyé à Stripe
+//            $customerEmail = $session->customer_email ?? null;
+//            if ($customerEmail) {
+//                $user = $em->getRepository(User::class)->findOneBy(['email' => $customerEmail]);
+//                if ($user && !in_array('ROLE_PREMIUM', $user->getRoles())) {
+//                    $roles = $user->getRoles();
+//                    $roles[] = 'ROLE_PREMIUM';
+//                    $user->setRoles($roles);
+//                    $em->flush();
+//                }
+//            }
+//        }
+//
+//        return new Response('ok', 200);
+//    }
+    #[Route('/create-checkout-session', name: 'stripe_checkout', methods: ['POST'])]
     public function createSession(): JsonResponse
     {
         $user = $this->getUser();

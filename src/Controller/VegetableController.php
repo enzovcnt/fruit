@@ -32,12 +32,16 @@ final class VegetableController extends AbstractController
 
     #[Route('/api/vegetable/{id}', name: 'app_vegetable_show', methods: ['GET'])]
     #[IsGranted('ROLE_PREMIUM')]
-    public function show(Vegetable $vegetable): Response
+    public function show(?Vegetable $vegetable): Response
     {
         if (!$this->isGranted('ROLE_PREMIUM')) {
             return $this->json([
                 'error' => 'Accès refusé : vous n’avez pas le rôle nécessaire.'
             ], Response::HTTP_FORBIDDEN);
+        }
+        if (!$vegetable)
+        {
+            return $this->json(['error' => 'Vegetable not found'], Response::HTTP_NOT_FOUND);
         }
         return $this->json($vegetable, Response::HTTP_OK, [], ['groups' => ['premium']]);
     }

@@ -25,8 +25,11 @@ final class FruitController extends AbstractController
     }
 
     #[Route('/api/fruit/{id}', name: 'app_fruit_show', methods: ['GET'])]
-    public function show(Fruit $fruit): Response
+    public function show(?Fruit $fruit): Response //? permet de renvoyer null avant que symfony ne mette son message d'erreur
     {
+        if(!$fruit){
+            return $this->json(['message' => 'Fruit not found'], Response::HTTP_NOT_FOUND);
+        }
         return $this->json($fruit, Response::HTTP_OK, [], ['groups' => ['read']]);
     }
 
