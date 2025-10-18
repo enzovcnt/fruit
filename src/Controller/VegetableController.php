@@ -16,10 +16,16 @@ use Symfony\Component\Serializer\SerializerInterface;
 final class VegetableController extends AbstractController
 {
     #[Route('/api/vegetables', name: 'app_vegetables', methods: ['GET'])]
-    #[IsGranted('ROLE_PREMIUM')]
     public function index(VegetableRepository $vegetableRepository): Response
     {
+        if (!$this->isGranted('ROLE_PREMIUM')) {
+            return $this->json([
+                'error' => 'Accès refusé : vous n’avez pas le rôle nécessaire.'
+            ], Response::HTTP_FORBIDDEN);
+        }
+
         $vegetables = $vegetableRepository->findAll();
+
 
         return $this->json($vegetables, Response::HTTP_OK, [], ['groups' => ['premium']]);
     }
@@ -28,16 +34,25 @@ final class VegetableController extends AbstractController
     #[IsGranted('ROLE_PREMIUM')]
     public function show(Vegetable $vegetable): Response
     {
+        if (!$this->isGranted('ROLE_PREMIUM')) {
+            return $this->json([
+                'error' => 'Accès refusé : vous n’avez pas le rôle nécessaire.'
+            ], Response::HTTP_FORBIDDEN);
+        }
         return $this->json($vegetable, Response::HTTP_OK, [], ['groups' => ['premium']]);
     }
 
     #[Route(path: '/api/vegetable/create/{idCategory}', name: 'app_vegetable_create', methods: ['POST'])]
-    #[IsGranted('ROLE_ADMIN')]
     public function create(Request $request,
                            SerializerInterface $serializer,
                            EntityManagerInterface $manager, $idCategory, CategoryRepository $categoryRepository,
     ): Response
     {
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            return $this->json([
+                'error' => 'Accès refusé : vous n’avez pas le rôle nécessaire.'
+            ], Response::HTTP_FORBIDDEN);
+        }
 
         $category = $categoryRepository->find($idCategory);
 
@@ -54,13 +69,18 @@ final class VegetableController extends AbstractController
     }
 
     #[Route(path: '/api/vegetable/update/{id}', name: 'app_vegetable_update', methods: ['PATCH'])]
-    #[IsGranted('ROLE_ADMIN')]
+
     public function update(Request $request,
                            Vegetable $vegetable,
                            SerializerInterface $serializer,
                            EntityManagerInterface $manager,
     ): Response
     {
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            return $this->json([
+                'error' => 'Accès refusé : vous n’avez pas le rôle nécessaire.'
+            ], Response::HTTP_FORBIDDEN);
+        }
         $vegetable = $serializer->deserialize(
             $request->getContent(),
             Vegetable::class,
@@ -72,9 +92,14 @@ final class VegetableController extends AbstractController
     }
 //pouvoir changer la catégorie
     #[Route(path: '/api/vegetable/delete/{id}', name: 'app_vegetable_delete', methods: ['DELETE'])]
-    #[IsGranted('ROLE_ADMIN')]
+
     public function delete(Vegetable $vegetable, EntityManagerInterface $manager ): Response
     {
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            return $this->json([
+                'error' => 'Accès refusé : vous n’avez pas le rôle nécessaire.'
+            ], Response::HTTP_FORBIDDEN);
+        }
         $manager->remove($vegetable);
         $manager->flush();
         return $this->json(['message' => 'légume bien supprimé'], Response::HTTP_NO_CONTENT, [], ['groups' => ['premium']]);
