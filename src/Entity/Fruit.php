@@ -12,20 +12,21 @@ class Fruit
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['read', 'premium'])]
+    #[Groups(['read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['read', 'premium'])]
+    #[Groups(['read'])]
     private ?string $name = null;
 
     #[ORM\ManyToOne(inversedBy: 'fruit')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['read', 'premium'])]
+    #[Groups(['read'])]
     private ?Category $category = null;
 
     #[ORM\ManyToOne(inversedBy: 'fruits')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['read'])]
     private ?User $author = null;
 
     public function getId(): ?int

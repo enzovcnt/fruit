@@ -24,7 +24,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
-    #[Groups ('registration')]
+    #[Groups ('registration', 'read')]
     private ?string $email = null;
 
     /**

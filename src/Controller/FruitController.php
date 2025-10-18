@@ -87,7 +87,7 @@ final class FruitController extends AbstractController
 
     }
 
-    #[Route('/fruits', name: 'fruit_page', methods: ['GET'])]
+    #[Route('/', name: 'fruit_page', methods: ['GET'])]
     public function fruitPage(): Response
     {
         return $this->render('fruit/index.html.twig');

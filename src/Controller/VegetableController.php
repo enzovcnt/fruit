@@ -80,4 +80,11 @@ final class VegetableController extends AbstractController
         return $this->json(['message' => 'légume bien supprimé'], Response::HTTP_NO_CONTENT, [], ['groups' => ['premium']]);
 
     }
+
+    #[Route('/vegetable', name: 'vegetable_page', methods: ['GET'])]
+    public function vegetablePage(): Response
+    {
+        return $this->render('vegetable/index.html.twig');
+    }
+
 }

@@ -1,110 +1,50 @@
 {% extends 'base.html.twig' %}
+{% block title %}Gestion des Fruits{% endblock %}
 
 {% block body %}
-{#    <h1>Liste des légumes (via API JSON)</h1>#}
+    <h1>Liste des fruits 🍎</h1>
 
-{#    <ul id="fruit-list"></ul>#}
+    <div id="fruit-list"></div>
 
-{#    <script>#}
-{#        fetch('/api/fruit')#}
-{#            .then(response => response.json())#}
-{#            .then(data => {#}
-{#                const list = document.getElementById('fruit-list');#}
-{#                data.forEach(v => {#}
-{#                    const li = document.createElement('li');#}
-{#                    li.textContent = `${v.name} - Catégorie: ${v.category?.name ?? 'Aucune'}`;#}
-{#                    list.appendChild(li);#}
-{#                });#}
-{#            })#}
-{#            .catch(error => console.error('Erreur API:', error));#}
-{#    </script>#}
+    <h2>Ajouter un fruit</h2>
+    <form id="add-fruit-form">
+        <input type="text" name="name" placeholder="Nom du fruit" required>
+        <input type="number" name="categoryId" placeholder="ID Catégorie" required>
+        <button type="submit">Ajouter</button>
+    </form>
 
+    <script>
 
-    {% block title %}Gestion des Fruits{% endblock %}
-        <h1>Liste des fruits 🍎</h1>
+        const token = localStorage.getItem('jwt_token')
 
-        <div id="fruit-list"></div>
-
-        <h2>Ajouter un fruit</h2>
-        <form id="add-fruit-form">
-            <input type="text" name="name" placeholder="Nom du fruit" required>
-            <input type="number" name="categoryId" placeholder="ID Catégorie" required>
-            <button type="submit">Ajouter</button>
-        </form>
-
-        <script>
-            const API_URL = "{{ path('app_fruit') }}"; // /api/fruit
-
-            // 🔹 Fonction pour charger tous les fruits
-            async function loadFruits() {
-                const token = localStorage.getItem('jwt_token'); // si tu veux protéger avec JWT
-                const res = await fetch(API_URL, {
-                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-                });
-                const fruits = await res.json();
-
-                const list = document.getElementById('fruit-list');
-                list.innerHTML = '';
-
-                fruits.forEach(fruit => {
-                    const div = document.createElement('div');
-                    div.innerHTML = `
-            <strong>${fruit.name}</strong>
-            <em>(catégorie: ${fruit.category?.name ?? 'N/A'})</em>
-            <button onclick="deleteFruit(${fruit.id})">🗑️</button>
-        `;
-                    list.appendChild(div);
-                });
-            }
-
-            // 🔹 Ajouter un fruit via API
-            document.getElementById('add-fruit-form').addEventListener('submit', async e => {
-                e.preventDefault();
-                const name = e.target.name.value;
-                const categoryId = e.target.categoryId.value;
-
-                const token = localStorage.getItem('jwt_token');
-
-                const res = await fetch(`/api/fruit/create/${categoryId}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        ...(token && { 'Authorization': `Bearer ${token}` })
-                    },
-                    body: JSON.stringify({ name })
-                });
-
-                if (res.ok) {
-                    alert('Fruit ajouté !');
-                    e.target.reset();
-                    loadFruits();
-                } else {
-                    alert('Erreur lors de la création.');
-                }
+        async function getAllFruits() {
+            const res = await fetch('{{ path('app_fruit') }}', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
             });
 
-            // 🔹 Supprimer un fruit
-            async function deleteFruit(id) {
-                const token = localStorage.getItem('jwt_token');
+            const fruits = await res.json();
+            return fruits;
+        }
 
-                if (!confirm('Supprimer ce fruit ?')) return;
+        async function displayFruits() {
+            const fruits = await getAllFruits();
+            const list = document.getElementById('fruit-list');
+            list.innerHTML = '';
 
-                const res = await fetch(`/api/fruit/delete/${id}`, {
-                    method: 'DELETE',
-                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-                });
+            fruits.forEach(fruit => {
+                const div = document.createElement('div');
+                div.innerHTML = `
+            <strong>${fruit.name}</strong>
+            <em>(catégorie: ${fruit.category?.name ?? 'N/A'})</em>
+            <span>— Auteur: ${fruit.author?.email ?? 'Inconnu'}</span>
+        `;
+                list.appendChild(div);
+            });
+        }
 
-                if (res.ok) {
-                    alert('Fruit supprimé.');
-                    loadFruits();
-                } else {
-                    alert('Erreur lors de la suppression.');
-                }
-            }
-
-            // Charger les fruits au démarrage
-            loadFruits();
-        </script>
-
-
+        displayFruits();
+    </script>
 {% endblock %}
